@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="A custom HTML5 video player with playback controls, captions, resume progress and keyboard shortcuts.">
+  <title>Nova Player — Custom HTML5 Video Player</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="Nova Player home"><span class="brand-mark">N</span> NOVA<span class="brand-light">PLAYER</span></a>
+    <div class="topbar-right"><span class="status-dot"></span><span>LOCAL VIDEO LIBRARY</span></div>
+  </header>
+
+  <main class="layout">
+    <section class="main-column">
+      <div class="section-heading">
+        <div><p class="eyebrow">YOUR PERSONAL THEATER</p><h1>Watch without limits.</h1><p class="subheading">A modern HTML5 player with controls built for you.</p></div>
+        <label class="add-button" for="videoFiles">＋ Add videos</label>
+        <input id="videoFiles" type="file" accept="video/*" multiple hidden>
+      </div>
+
+      <section class="player-shell" id="playerShell">
+        <div class="video-stage" id="videoStage">
+          <video id="video" preload="metadata" playsinline></video>
+          <div class="empty-state" id="emptyState">
+            <div class="empty-icon">▶</div>
+            <h2>Your screen is ready</h2>
+            <p>Add a video from your device to begin watching.</p>
+            <label class="empty-upload" for="videoFiles">Choose a video</label>
+          </div>
+          <div class="center-feedback" id="centerFeedback" aria-hidden="true"></div>
+          <div class="loading-overlay" id="loadingOverlay"><div class="spinner"></div><span>Loading video…</span></div>
+          <div class="toast" id="toast" role="status"></div>
+
+          <div class="controls" id="controls">
+            <div class="timeline-wrap" id="timelineWrap">
+              <div class="preview" id="preview"><canvas id="previewCanvas" width="160" height="90"></canvas><span id="previewTime">0:00</span></div>
+              <input id="seekBar" class="seek-bar" type="range" min="0" max="1000" value="0" step="1" aria-label="Seek video">
+              <div class="timeline-buffer" id="bufferBar"></div>
+            </div>
+            <div class="control-row">
+              <div class="control-group">
+                <button id="playBtn" class="control-btn" title="Play / Pause (Space)" aria-label="Play">▶</button>
+                <button id="backBtn" class="control-btn small" title="Back 10 seconds (←)">↶<small>10</small></button>
+                <button id="forwardBtn" class="control-btn small" title="Forward 10 seconds (→)">↷<small>10</small></button>
+                <div class="volume-group">
+                  <button id="muteBtn" class="control-btn" title="Mute (M)" aria-label="Mute">🔊</button>
+                  <input id="volumeBar" type="range" min="0" max="1" step="0.01" value="1" aria-label="Volume">
+                </div>
+                <span class="time-display"><span id="currentTime">0:00</span><span class="time-divider">/</span><span id="duration">0:00</span><span class="remaining" id="remaining">−0:00</span></span>
+              </div>
+              <div class="control-group right-controls">
+                <span class="quality" id="quality">—</span>
+                <button id="captionBtn" class="control-btn text-btn" title="Subtitles (C)">CC</button>
+                <button id="speedBtn" class="control-btn text-btn" title="Playback speed">1×</button>
+                <button id="theaterBtn" class="control-btn" title="Theater mode (T)">▰</button>
+                <button id="pipBtn" class="control-btn" title="Picture-in-Picture (P)">▣</button>
+                <button id="fullscreenBtn" class="control-btn" title="Fullscreen (F)">⛶</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="video-details">
+        <div><p class="eyebrow">NOW PLAYING</p><h2 id="videoTitle">No video selected</h2><p id="videoMeta" class="muted">Choose a video to see its details.</p></div>
+        <div class="progress-card"><span class="progress-label">WATCH PROGRESS</span><strong id="progressPercent">0%</strong><div class="progress-track"><div id="watchProgressBar"></div></div><span id="completionStatus" class="muted">Not started</span></div>
+      </section>
+
+      <section class="shortcut-panel">
+        <div class="panel-heading"><div><p class="eyebrow">QUICK CONTROLS</p><h3>Keyboard shortcuts</h3></div><span class="muted">Desktop</span></div>
+        <div class="shortcut-grid">
+          <div><kbd>Space</kbd><span>Play / pause</span></div><div><kbd>← / →</kbd><span>Seek 5 seconds</span></div>
+          <div><kbd>Shift</kbd> + <kbd>← / →</kbd><span>Seek 10 seconds</span></div><div><kbd>↑ / ↓</kbd><span>Volume</span></div>
+          <div><kbd>M</kbd><span>Mute / unmute</span></div><div><kbd>[ / ]</kbd><span>Playback speed</span></div>
+          <div><kbd>P</kbd><span>Picture-in-Picture</span></div><div><kbd>T</kbd><span>Theater mode</span></div>
+          <div><kbd>C</kbd><span>Subtitles</span></div><div><kbd>F</kbd><span>Fullscreen</span></div>
+          <div><kbd>N</kbd><span>Next video</span></div><div><kbd>0–9</kbd><span>Jump to 0–90%</span></div>
+        </div>
+      </section>
+    </section>
+
+    <aside class="sidebar">
+      <div class="playlist-heading"><div><p class="eyebrow">UP NEXT</p><h2>Your playlist</h2></div><span id="videoCount" class="count-pill">0 videos</span></div>
+      <div id="playlist" class="playlist"><div class="playlist-empty">Your playlist is empty.<br>Add one or more videos to get started.</div></div>
+      <div class="autoplay-card" id="autoplayCard">
+        <div class="autoplay-top"><span class="eyebrow">AUTOPLAY</span><span class="autoplay-indicator">● READY</span></div>
+        <p id="autoplayMessage">The next video will play automatically.</p>
+        <button id="cancelAutoplay" class="cancel-button">Cancel autoplay</button>
+      </div>
+      <div class="storage-note"><span>◈</span><p><strong>Your progress stays on this device.</strong><br>Playback positions are saved locally in your browser.</p></div>
+    </aside>
+  </main>
+
+  <footer> NOVA PLAYER <span>•</span> Built with HTML5, CSS3 & JavaScript</footer>
+  <script src="app.js"></script>
+</body>
+</html>
